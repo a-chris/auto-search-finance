@@ -2,8 +2,8 @@
 
 Autonomous financial research agent powered by AI. Monitors your portfolio
 for danger signals, scans a watchlist for high-conviction opportunities,
-and sends Telegram alerts — **only when it truly matters**. No code, just
-a skill file and a cron job.
+and sends alerts via pi's Telegram extension — **only when it truly matters**.
+No code, just a skill file and a cron job.
 
 ## Architecture
 
@@ -13,7 +13,7 @@ cron job (daily/hourly)
     ▼
 pi -p --skill skills/financial-research/SKILL.md
     │
-    ├── Reads settings.json (portfolio, watchlist, Telegram creds)
+    ├── Reads settings.json (portfolio, watchlist)
     ├── Reads state.json (previous alerts, de-duplication)
     │
     ├── Phase 1: Portfolio Quick-Scan (danger detection)
@@ -33,31 +33,17 @@ pi -p --skill skills/financial-research/SKILL.md
     ├── Phase 5: Alert Decision (conservative gatekeeper)
     │   └── Only ≥7.5 conviction for portfolio, ≥8.5 for everything else
     │
-    └── Phase 6: Telegram Notification + State Update
+    └── Phase 6: Alert Notification + State Update
 ```
 
 ## Setup
 
-### 1. Telegram Bot
+### 1. Configure settings.json
 
-Create a bot and get your chat ID:
-
-```bash
-# 1. Talk to @BotFather on Telegram, create a bot, get the token
-# 2. Send any message to your bot
-# 3. Get your chat ID:
-curl -s "https://api.telegram.org/bot<YOUR_TOKEN>/getUpdates" | python3 -m json.tool
-# Look for "chat":{"id":<YOUR_CHAT_ID>}
-```
-
-### 2. Configure settings.json
+Alerts are delivered via pi's built-in Telegram extension — no bot setup needed.
 
 ```json
 {
-  "telegram": {
-    "bot_token": "123456:ABC-DEF1234ghikl-zyx57W2v1u123ew11",
-    "chat_id": "987654321"
-  },
   "portfolio": [
     { "ticker": "AAPL", "shares": 100, "cost_basis": 150.00 },
     { "ticker": "MSFT", "shares": 50, "cost_basis": 380.00 }
@@ -84,8 +70,6 @@ curl -s "https://api.telegram.org/bot<YOUR_TOKEN>/getUpdates" | python3 -m json.
 
 | Field | Description |
 |-------|-------------|
-| `telegram.bot_token` | From @BotFather |
-| `telegram.chat_id` | Your Telegram user/group chat ID |
 | `portfolio` | Your holdings: ticker, shares, cost basis per share |
 | `watchlist` | Tickers to scan for opportunities (max 10 deep-analyzed per run) |
 | `max_deep_analysis` | How many watchlist tickers get full analysis (default 10) |
@@ -94,11 +78,11 @@ curl -s "https://api.telegram.org/bot<YOUR_TOKEN>/getUpdates" | python3 -m json.
 | `alert_thresholds.cooldown_hours` | Don't repeat the same alert within this window |
 | `alert_thresholds.signal_escalation_threshold` | Re-alert if conviction jumps by this much |
 | `market_hours_only` | If true, skip run when US markets are closed |
-| `models.orchestrator` | Model for the main pipeline (reads SKILL.md, coordinates, scores, sends Telegram). `null` = use default. Examples: `"claude-sonnet-4-20250514"`, `"gpt-4o"` |
+| `models.orchestrator` | Model for the main pipeline (reads SKILL.md, coordinates, scores). `null` = use default. Examples: `"claude-sonnet-4-20250514"`, `"gpt-4o"` |
 | `models.subagents` | Model for individual sub-agent analysis (Technician, Valuator, Sentiment, Risk). `null` = use same as orchestrator. Can be a cheaper/faster model since each sub-agent does focused work. Examples: `"claude-haiku"`, `"gpt-4o-mini"` |
 | `portfolio_total_value` | Total portfolio value in USD (used for concentration calc) |
 
-### 3. Cron Job
+### 2. Cron Job
 
 ```bash
 # Edit crontab
@@ -121,7 +105,7 @@ crontab -e
 and your API key (`ANTHROPIC_API_KEY` or equivalent) is set in your
 environment or shell profile.
 
-### 4. Test Manually
+### 3. Test Manually
 
 ```bash
 cd /home/msi/projects/auto-search-finance
@@ -133,7 +117,7 @@ The agent will:
 2. Scan portfolio for danger
 3. Pre-screen watchlist
 4. Deep-analyze top candidates
-5. Send Telegram alerts if warranted
+5. Send alerts if warranted
 6. Print a summary to stdout
 
 ## Tuning Alert Sensitivity
