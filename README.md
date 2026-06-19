@@ -82,7 +82,19 @@ Alerts are delivered via pi's built-in Telegram extension — no bot setup neede
 | `models.subagents` | Model for individual sub-agent analysis (Technician, Valuator, Sentiment, Risk). `null` = use same as orchestrator. Can be a cheaper/faster model since each sub-agent does focused work. Examples: `"claude-haiku"`, `"gpt-4o-mini"` |
 | `portfolio_total_value` | Total portfolio value in USD (used for concentration calc) |
 
-### 2. Cron Job
+### 2. Pi Extensions
+
+This project relies on pi extensions for capabilities beyond the built-in tools:
+
+| Extension | Purpose |
+|-----------|---------|
+| [Telegram](https://pi.dev/packages/@llblab/pi-telegram?name=telegram) | Alert delivery — sends research alerts and daily summaries directly to your Telegram chat. Provides the `telegram_message()` and `telegram_attach()` tools used by the orchestrator. |
+
+The Telegram extension handles authentication and routing automatically —
+no bot tokens or chat IDs needed in settings. Install it once via the
+pi package registry and the orchestrator uses it transparently.
+
+### 3. Cron Job
 
 ```bash
 # Edit crontab
@@ -105,7 +117,7 @@ crontab -e
 and your API key (`ANTHROPIC_API_KEY` or equivalent) is set in your
 environment or shell profile.
 
-### 3. Test Manually
+### 4. Test Manually
 
 ```bash
 cd /home/msi/projects/auto-search-finance
@@ -136,13 +148,18 @@ The agent is designed to be silent by default. If you want more/less alerts:
 
 ```
 auto-search-finance/
-├── README.md                           # This file
-├── settings.json                       # Your config (edit this)
-├── state.json                          # Auto-managed by the agent
-├── cron.log                            # Stdout from cron runs
+├── README.md
+├── settings.example.json              # Config template (copy to settings.json)
+├── settings.json                       # Your config (gitignored)
+├── state.json                          # Auto-managed by the agent (gitignored)
+├── research.db                         # Research history SQLite (gitignored)
+├── cron.log                            # Stdout from cron runs (gitignored)
 └── skills/
-    └── financial-research/
-        └── SKILL.md                    # The agent's "brain" (prompt)
+    ├── financial-research/SKILL.md     # Orchestrator — full pipeline
+    ├── bull-research/SKILL.md          # Sub-agent — the optimist
+    ├── bear-research/SKILL.md          # Sub-agent — devil's advocate
+    ├── technical-research/SKILL.md     # Sub-agent — the chartist
+    └── historical-research/SKILL.md    # Sub-agent — pattern hunter
 ```
 
 ## Cost Estimate
