@@ -1,0 +1,15 @@
+# Sensitive / local files
+settings.json
+state.json
+research.db
+cron.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temp
+/tmp/
+*.swp
+*.swo
+*~

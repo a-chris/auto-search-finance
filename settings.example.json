@@ -1,0 +1,29 @@
+{
+  "_comment": "=== AUTO RESEARCH AGENT CONFIGURATION ===",
+  "_instructions": "Copy this to settings.json and fill in your values. See README for details.",
+  "telegram": {
+    "bot_token": "YOUR_BOT_TOKEN_FROM_BOTFATHER",
+    "chat_id": "YOUR_CHAT_ID"
+  },
+  "portfolio": [
+    { "ticker": "AAPL", "shares": 100, "cost_basis": 150.00 },
+    { "ticker": "MSFT", "shares": 50, "cost_basis": 380.00 }
+  ],
+  "watchlist": [
+    "NVDA", "AMD", "GOOGL", "META", "TSLA",
+    "AMZN", "BRK.B", "JPM", "V", "UNH"
+  ],
+  "max_deep_analysis": 4,
+  "alert_thresholds": {
+    "high_conviction": 7.5,
+    "position_concentration_warning_pct": 20,
+    "cooldown_hours": 24,
+    "signal_escalation_threshold": 2.0
+  },
+  "models": {
+    "_comment": "AI models used by the agent. null = use default from pi config.",
+    "orchestrator": null,
+    "subagents": null
+  },
+  "portfolio_total_value": 100000
+}
